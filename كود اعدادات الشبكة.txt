@@ -1,0 +1,392 @@
+
+[General]
+abstract = true
+**.routingRecorder.enabled = false
+
+############### Statistics ##################
+output-scalar-file = ${resultdir}/${configname}/${iterationvars}-${repetition}.sca
+output-vector-file = ${resultdir}/${configname}/${iterationvars}-${repetition}.vec
+seed-set = ${repetition}
+
+**.sctp.**.scalar-recording = false
+**.sctp.**.vector-recording = false
+**.vector-recording = true
+
+############### SCTP configuration ##################
+**.sctp.nagleEnabled = false
+**.sctp.enableHeartbeats = false
+
+############### General PHY parameters ##################
+**.blerShift = 5
+**.fbPeriod = 40tti
+
+############### IPv4 configurator ##################
+*.configurator.config = xmldoc("./demo.xml")
+
+
+# ==================================================
+# MultiCell - 5G NR Standalone
+# ==================================================
+
+[Config MultiCell]
+network = proje.simulations.MultiCell_Standalone
+sim-time-limit = 150s
+description = "5G NR SA - 6 gNB - 110 UE"
+abstract = true
+
+############### IPv4 only ##################
+*.ue[*].sessionType = "IPv4"
+*.ue[*].hasIpv4 = true
+*.ue[*].hasIpv6 = false
+
+*.server.hasIpv4 = true
+*.server.hasIpv6 = false
+
+*.router.hasIpv4 = true
+*.router.hasIpv6 = false
+
+############### UMa propagation scenario ##################
+*.gnb*.scenario = "URBAN_MACROCELL"
+*.gnb*.buildingHeight = 20m
+*.gnb*.streetWidth = 20m
+*.ue[*].insideBuilding = false
+
+############### Antenna heights ##################
+*.gnb*.cellularNic.antenna.mobility.offsetZ = 25m
+*.ue[*].cellularNic.antenna.mobility.offsetZ = 1.5m
+
+############### Radio channel model ##################
+*.radioMedium.nrChannelModel[0].dynamicLos = true
+*.radioMedium.nrChannelModel[0].shadowing = true
+*.radioMedium.nrChannelModel[0].fading = true
+
+*.radioMedium.nrChannelModel[0].downlinkInterference = true
+*.radioMedium.nrChannelModel[0].uplinkInterference = true
+*.radioMedium.nrChannelModel[0].targetBler = 0.01
+
+*.radioMedium.nrChannelModel[0].thermalNoise = -90dBm
+
+############### Transmit power ##################
+*.ue[*].cellularNic.nrPhy.ueTxPower = 21dBm
+*.gnb*.cellularNic.phy.eNodeBTxPower = 36dBm
+
+############### Receiver noise figures ##################
+*.ue[*].cellularNic.nrRadio.receiver.noiseFigure = 7dB
+*.gnb*.cellularNic.radio.receiver.noiseFigure = 5dB
+
+############### Mobility area ##################
+**.mobility.constraintAreaMinX = 0m
+**.mobility.constraintAreaMaxX = 1300m
+**.mobility.constraintAreaMinY = 0m
+**.mobility.constraintAreaMaxY = 1000m
+**.mobility.constraintAreaMinZ = 0m
+**.mobility.constraintAreaMaxZ = 0m
+**.mobility.initFromDisplayString = false
+
+############### Carrier Aggregation ##################
+*.carrierAggregation.numComponentCarriers = 1
+*.carrierAggregation.componentCarrier[0].numerologyIndex = ${u=1}
+*.carrierAggregation.componentCarrier[0].carrierFrequency = 3.5GHz
+*.carrierAggregation.componentCarrier[0].numResourceBlocks = ${numRbs=273}
+
+*.gnb*.cellularNic.numCarriers = 1
+*.gnb*.cellularNic.phy.componentCarrierModules = "carrierAggregation.componentCarrier[0]"
+*.ue[*].cellularNic.nrPhy.componentCarrierModules = "carrierAggregation.componentCarrier[0]"
+
+############### gNB physical positions ##################
+*.gnb1.mobility.initialX = 216m
+*.gnb1.mobility.initialY = 250m
+
+*.gnb2.mobility.initialX = 650m
+*.gnb2.mobility.initialY = 250m
+
+*.gnb3.mobility.initialX = 1084m
+*.gnb3.mobility.initialY = 250m
+
+*.gnb4.mobility.initialX = 216m
+*.gnb4.mobility.initialY = 750m
+
+*.gnb5.mobility.initialX = 650m
+*.gnb5.mobility.initialY = 750m
+
+*.gnb6.mobility.initialX = 1084m
+*.gnb6.mobility.initialY = 750m
+
+############### X2 configuration ##################
+*.gnb1.numX2Apps = 2
+*.gnb2.numX2Apps = 3
+*.gnb3.numX2Apps = 2
+*.gnb4.numX2Apps = 2
+*.gnb5.numX2Apps = 3
+*.gnb6.numX2Apps = 2
+
+*.gnb*.x2App[*].server.localPort = 5000 + ancestorIndex(1)
+
+*.gnb1.x2App[0].client.connectAddress = "gnb2%x2ppp0"
+*.gnb1.x2App[1].client.connectAddress = "gnb4%x2ppp1"
+
+*.gnb2.x2App[0].client.connectAddress = "gnb1%x2ppp0"
+*.gnb2.x2App[1].client.connectAddress = "gnb3%x2ppp0"
+*.gnb2.x2App[2].client.connectAddress = "gnb5%x2ppp2"
+
+*.gnb3.x2App[0].client.connectAddress = "gnb2%x2ppp1"
+*.gnb3.x2App[1].client.connectAddress = "gnb6%x2ppp1"
+
+*.gnb4.x2App[0].client.connectAddress = "gnb5%x2ppp0"
+*.gnb4.x2App[1].client.connectAddress = "gnb1%x2ppp1"
+
+*.gnb5.x2App[0].client.connectAddress = "gnb4%x2ppp0"
+*.gnb5.x2App[1].client.connectAddress = "gnb6%x2ppp0"
+*.gnb5.x2App[2].client.connectAddress = "gnb2%x2ppp2"
+
+*.gnb6.x2App[0].client.connectAddress = "gnb5%x2ppp1"
+*.gnb6.x2App[1].client.connectAddress = "gnb3%x2ppp1"
+
+############### UE count ##################
+*.numUe = ${numUEs=110}
+
+*.ue[*].servingNodeId = 0
+*.ue[*].nrServingNodeId = 1
+
+**.dynamicCellAssociation = true
+**.enableHandover = true
+
+
+# ==================================================
+# MOBILITY
+# Cameras and sensors are stationary
+# Robots only are mobile
+# ==================================================
+
+*.ue[0..73].mobility.typename = "StationaryMobility"
+*.ue[0..73].mobility.initialX = uniform(10m,1290m)
+*.ue[0..73].mobility.initialY = uniform(10m,990m)
+
+*.ue[74..109].mobility.typename = "RandomWaypointMobility"
+*.ue[74..109].mobility.initialX = uniform(10m,1290m)
+*.ue[74..109].mobility.initialY = uniform(10m,990m)
+*.ue[74..109].mobility.speed = 0.8333mps
+*.ue[74..109].mobility.waitTime = uniform(0.5s,1.5s)
+
+
+# ==================================================
+# UDP BIDIRECTIONAL TRAFFIC - 110 UEs
+# ==================================================
+
+[Config UDP-110]
+extends = MultiCell
+description = "5G NR SA - 110 UE - Mixed Industrial UDP Traffic"
+
+############### Application counts ##################
+*.ue[*].numApps = 3
+*.server.numApps = 256
+
+
+# ==================================================
+# UE APP 0 - SPECIALIZED UPLINK TRAFFIC
+# Specific rules MUST come before general rules
+# ==================================================
+
+# 1080p cameras
+*.ue[0..14].app[0].packetName = "Camera1080p_UL"
+*.ue[0..14].app[0].messageLength = 1200B
+*.ue[0..14].app[0].sendInterval = 1.25ms
+
+# 720p cameras
+*.ue[15..26].app[0].packetName = "Camera720p_UL"
+*.ue[15..26].app[0].messageLength = 1200B
+*.ue[15..26].app[0].sendInterval = 2.5ms
+
+# Image cameras
+*.ue[27..36].app[0].packetName = "CameraImage_UL"
+*.ue[27..36].app[0].messageLength = 60KiB
+*.ue[27..36].app[0].sendInterval = 0.5s
+
+# Humidity sensors
+*.ue[37..49].app[0].packetName = "Humidity_UL"
+*.ue[37..49].app[0].messageLength = 100B
+*.ue[37..49].app[0].sendInterval = 50ms
+
+# Vibration sensors
+*.ue[50..61].app[0].packetName = "Vibration_UL"
+*.ue[50..61].app[0].messageLength = 128B
+*.ue[50..61].app[0].sendInterval = 5ms
+
+# Pressure and flow sensors
+*.ue[62..73].app[0].packetName = "PressureFlow_UL"
+*.ue[62..73].app[0].messageLength = 128B
+*.ue[62..73].app[0].sendInterval = 10ms
+
+# Robot telemetry
+*.ue[74..109].app[0].packetName = "RobotTelemetry_UL"
+*.ue[74..109].app[0].messageLength = 128B
+*.ue[74..109].app[0].sendInterval = 10ms
+
+
+# ==================================================
+# UE APP 0 - GENERAL SETTINGS
+# Must come AFTER specialized settings
+# ==================================================
+
+*.ue[*].app[0].typename = "UdpBasicApp"
+*.ue[*].app[0].destAddresses = "server"
+*.ue[*].app[0].destPort = 4000 + ancestorIndex(1)
+*.ue[*].app[0].localPort = 6000 + ancestorIndex(1)
+*.ue[*].app[0].messageLength = 1200B
+*.ue[*].app[0].sendInterval = 70ms
+*.ue[*].app[0].startTime = uniform(0s,0.1s)
+*.ue[*].app[0].stopTime = 150s
+
+
+# ==================================================
+# UE APP 1 - DOWNLINK RECEIVERS
+# ==================================================
+
+*.ue[*].app[1].typename = "UdpSink"
+*.ue[*].app[1].localPort = 7000
+
+
+# ==================================================
+# UE APP 2 - ROBOT NAVIGATION
+# Specific robot configuration FIRST
+# ==================================================
+
+*.ue[74..109].app[2].typename = "UdpBasicApp"
+*.ue[74..109].app[2].packetName = "RobotNavigation_UL"
+*.ue[74..109].app[2].destAddresses = "server"
+*.ue[74..109].app[2].destPort = 5000 + ancestorIndex(1) - 74
+*.ue[74..109].app[2].localPort = 6100 + ancestorIndex(1)
+*.ue[74..109].app[2].messageLength = 128B
+*.ue[74..109].app[2].sendInterval = 20ms
+*.ue[74..109].app[2].startTime = uniform(0s,0.1s)
+*.ue[74..109].app[2].stopTime = 150s
+
+# Other UEs have an inactive navigation slot
+*.ue[*].app[2].typename = "UdpSink"
+*.ue[*].app[2].localPort = 7100
+
+
+# ==================================================
+# SERVER APP 0..109 - MAIN UPLINK RECEIVERS
+# ==================================================
+
+*.server.app[0..109].typename = "UdpSink"
+*.server.app[0..109].localPort = 4000 + ancestorIndex(0)
+
+
+# ==================================================
+# SERVER APP 110..145 - ROBOT NAVIGATION RECEIVERS
+# ==================================================
+
+*.server.app[110..145].typename = "UdpSink"
+*.server.app[110..145].localPort = 5000 + ancestorIndex(0) - 110
+
+
+# ==================================================
+# SERVER DOWNLINK - SPECIALIZED SETTINGS FIRST
+# ==================================================
+
+# Camera control
+*.server.app[146..182].packetName = "CameraControl_DL"
+*.server.app[146..182].messageLength = 64B
+*.server.app[146..182].sendInterval = 100ms
+
+# Humidity configuration
+*.server.app[183..195].packetName = "HumidityConfig_DL"
+*.server.app[183..195].messageLength = 70B
+*.server.app[183..195].sendInterval = 500ms
+
+# Vibration configuration
+*.server.app[196..207].packetName = "VibrationConfig_DL"
+*.server.app[196..207].messageLength = 70B
+*.server.app[196..207].sendInterval = 100ms
+
+# Pressure and flow configuration
+*.server.app[208..219].packetName = "PressureFlowConfig_DL"
+*.server.app[208..219].messageLength = 70B
+*.server.app[208..219].sendInterval = 200ms
+
+# Robot control commands
+*.server.app[220..255].packetName = "RobotControl_DL"
+*.server.app[220..255].messageLength = 128B
+*.server.app[220..255].sendInterval = 5ms
+
+
+# ==================================================
+# SERVER DOWNLINK - GENERAL SETTINGS
+# Must come AFTER specialized settings
+# ==================================================
+
+*.server.app[146..255].typename = "UdpBasicApp"
+*.server.app[146..255].destAddresses = "ue[" + string(ancestorIndex(0)-146) + "]"
+*.server.app[146..255].destPort = 7000
+*.server.app[146..255].localPort = 8000 + ancestorIndex(0)
+*.server.app[146..255].messageLength = 128B
+*.server.app[146..255].sendInterval = 100ms
+*.server.app[146..255].startTime = uniform(0s,0.1s)
+*.server.app[146..255].stopTime = 150s
+
+
+# ==================================================
+# KPI RECORDING
+# ==================================================
+
+############ LATENCY ################
+
+*.server.app[0..109].endToEndDelay.result-recording-modes = all
+*.server.app[110..145].endToEndDelay.result-recording-modes = all
+*.ue[*].app[1].endToEndDelay.result-recording-modes = all
+
+############ THROUGHPUT ################
+
+*.server.app[0..109].throughput.result-recording-modes = all
+*.server.app[110..145].throughput.result-recording-modes = all
+*.ue[*].app[1].throughput.result-recording-modes = all
+
+############ SINR ################
+
+*.ue[*].cellularNic.nrRadio.receiver.rcvdSinrDl.result-recording-modes = all
+*.ue[*].cellularNic.nrRadio.receiver.rcvdSinrUl.result-recording-modes = all
+
+############ PACKET STATISTICS ################
+
+*.ue[*].app[0].packetSent.result-recording-modes = all
+*.ue[74..109].app[2].packetSent.result-recording-modes = all
+
+*.server.app[0..109].packetReceived.result-recording-modes = all
+*.server.app[110..145].packetReceived.result-recording-modes = all
+
+*.server.app[146..255].packetSent.result-recording-modes = all
+*.ue[*].app[1].packetReceived.result-recording-modes = all
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
